@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Purchase Order Details{% endblock %}
+{% block page_title %}<i class="fas fa-shopping-bag me-2"></i>Purchase Details{% endblock %}
+
+{% block content %}
+<div class="card-custom">
+    <div class="card-custom-header d-flex justify-content-between align-items-center">
+        <h5>Purchase Order: {{ purchase.purchase_number }}</h5>
+        <span class="badge bg-{{ purchase.status_badge() }}">{{ purchase.payment_status|upper }}</span>
+    </div>
+    <div class="card-custom-body">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <strong>Supplier Details:</strong>
+                <p class="mb-0">{{ purchase.supplier.name if purchase.supplier else 'Walk-in' }}</p>
+                <p class="mb-0 text-muted">{{ purchase.supplier.company if purchase.supplier else '' }}</p>
+                <p class="mb-0 text-muted">{{ purchase.supplier.phone if purchase.supplier else '' }}</p>
+                <p class="mb-0 text-muted">GST: {{ purchase.supplier.gst_number if purchase.supplier else '' }}</p>
+            </div>
+            <div class="col-md-4">
+                <strong>Order Info:</strong>
+                <p class="mb-0">Date: {{ purchase.purchase_date.strftime('%d-%m-%Y') }}</p>
+                <p class="mb-0 text-muted">Invoice No: {{ purchase.invoice_number or '—' }}</p>
+                <p class="mb-0 text-muted">Payment: {{ purchase.payment_method|upper }}</p>
+            </div>
+        </div>
+
+        <h6 class="fw-bold mb-3">Items Ordered</h6>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr><th>Product</th><th>Qty</th><th>Cost Price</th><th>GST%</th><th>GST Amount</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in purchase.items %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ "{:.2f}".format(item.purchase_price) }}</td>
+                        <td>{{ item.gst_percent }}%</td>
+                        <td>₹{{ "{:.2f}".format(item.gst_amount) }}</td>
+                        <td>₹{{ "{:.2f}".format(item.total_amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-end">
+            <div class="col-md-4">
+                <table class="table table-sm table-borderless">
+                    <tr><td>Subtotal:</td><td class="text-end">₹{{ "{:.2f}".format(purchase.subtotal) }}</td></tr>
+                    <tr><td>GST Amount:</td><td class="text-end">₹{{ "{:.2f}".format(purchase.gst_amount) }}</td></tr>
+                    <tr class="border-top"><td><strong>Grand Total:</strong></td><td class="text-end"><strong>₹{{ "{:.2f}".format(purchase.total_amount) }}</strong></td></tr>
+                    <tr><td>Amount Paid:</td><td class="text-end">₹{{ "{:.2f}".format(purchase.paid_amount) }}</td></tr>
+                    <tr class="text-danger"><td><strong>Balance Due:</strong></td><td class="text-end"><strong>₹{{ "{:.2f}".format(purchase.balance) }}</strong></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

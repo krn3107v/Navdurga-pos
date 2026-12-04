@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if supplier else 'Add' }} Supplier{% endblock %}
+{% block page_title %}{{ 'Edit' if supplier else 'Add' }} Supplier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-custom-header"><h5>{{ 'Edit' if supplier else 'Add New' }} Supplier</h5></div>
+            <div class="card-custom-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label fw-semibold">Name *</label><input type="text" name="name" class="form-control" value="{{ supplier.name if supplier else '' }}" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Company</label><input type="text" name="company" class="form-control" value="{{ supplier.company if supplier else '' }}"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Phone</label><input type="tel" name="phone" class="form-control" value="{{ supplier.phone if supplier else '' }}"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Email</label><input type="email" name="email" class="form-control" value="{{ supplier.email if supplier else '' }}"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">GST Number</label><input type="text" name="gst_number" class="form-control" value="{{ supplier.gst_number if supplier else '' }}"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Pincode</label><input type="text" name="pincode" class="form-control" value="{{ supplier.pincode if supplier else '' }}"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">City</label><input type="text" name="city" class="form-control" value="{{ supplier.city if supplier else '' }}"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">State</label><input type="text" name="state" class="form-control" value="{{ supplier.state if supplier else '' }}"></div>
+                        <div class="col-12"><label class="form-label fw-semibold">Address</label><textarea name="address" class="form-control" rows="2">{{ supplier.address if supplier else '' }}</textarea></div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Supplier</button>
+                        <a href="{{ url_for('suppliers.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

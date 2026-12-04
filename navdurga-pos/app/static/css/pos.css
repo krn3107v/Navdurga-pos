@@ -1,0 +1,409 @@
+/* ============================================================
+   Navdurga Selection — POS Dashboard CSS Layout
+   ============================================================ */
+
+.pos-layout .content-area {
+    padding: 0;
+    height: calc(100vh - var(--navbar-h));
+    overflow: hidden;
+}
+
+.pos-container {
+    display: flex;
+    height: 100%;
+}
+
+/* ============================================================
+   Left: Catalog Panel
+   ============================================================ */
+
+.pos-left {
+    flex: 1.4;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--bg-app);
+}
+
+.pos-search-bar {
+    padding: 15px 20px;
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pos-search-input-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.pos-search-input-wrap input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.search-bar-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 1.2rem;
+}
+
+.btn-clear-search {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    display: none;
+}
+
+/* Categories horizontally scrollable filter list */
+.pos-cat-filter {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+    scrollbar-width: thin;
+}
+
+.cat-btn {
+    white-space: nowrap;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cat-btn:hover, .cat-btn.active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* Catalog Grid */
+.pos-product-grid {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+    align-content: start;
+}
+
+.pos-product-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pos-product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.pos-product-img {
+    height: 110px;
+    background-color: var(--bg-app);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pos-product-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pos-no-img {
+    font-size: 2.2rem;
+    color: var(--text-light);
+}
+
+.stock-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    background-color: var(--success);
+}
+
+.stock-badge.low { background-color: var(--warning); color: #000; }
+.stock-badge.out { background-color: var(--danger); }
+
+.pos-product-info {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.pos-product-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    height: 2.6em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.pos-product-meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.pos-product-price {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: auto;
+}
+
+/* ============================================================
+   Right: Cart & Summary Panel
+   ============================================================ */
+
+.pos-right {
+    flex: 0.9;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--bg-card);
+}
+
+/* Customer bar */
+.pos-customer-bar {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.customer-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.customer-display i {
+    font-size: 1.2rem;
+    color: var(--primary);
+}
+
+/* Cart Items Area */
+.pos-cart {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 15px 20px;
+}
+
+.cart-empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    text-align: center;
+}
+
+.cart-empty i { font-size: 2.5rem; margin-bottom: 10px; }
+
+/* Cart Item Row */
+.cart-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cart-item-info {
+    flex-grow: 1;
+}
+
+.cart-item-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.cart-item-price {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.cart-item-qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 15px;
+}
+
+.qty-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.qty-val {
+    font-weight: 700;
+    font-size: 0.85rem;
+    width: 20px;
+    text-align: center;
+}
+
+.cart-item-total {
+    font-weight: 700;
+    font-size: 0.9rem;
+    width: 70px;
+    text-align: right;
+    margin-right: 15px;
+}
+
+/* Summary & Totals */
+.pos-totals {
+    background-color: var(--bg-app);
+    padding: 15px 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.totals-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.totals-row.grand-total {
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-top: 1px dashed var(--border-color);
+    padding-top: 10px;
+    margin-top: 5px;
+    color: var(--primary);
+}
+
+.discount-inputs {
+    display: flex;
+    gap: 5px;
+    width: 140px;
+}
+
+.discount-inputs select {
+    width: 50px;
+    padding: 2px;
+}
+
+.discount-inputs input {
+    text-align: right;
+    padding: 2px 5px;
+}
+
+/* Payment Footer Section */
+.pos-payment {
+    padding: 15px 20px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+}
+
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.pay-method-btn {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-app);
+    padding: 10px 5px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pay-method-btn i { font-size: 1.2rem; color: var(--text-muted); }
+.pay-method-btn span { font-size: 0.7rem; font-weight: 700; }
+
+.pay-method-btn:hover, .pay-method-btn.active {
+    border-color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+.pay-method-btn.active i { color: var(--primary); }
+
+.payment-section {
+    padding: 10px 0;
+    border-top: 1px dashed var(--border-color);
+    margin-bottom: 10px;
+}
+
+.pos-actions {
+    display: grid;
+    grid-template-columns: 0.8fr 0.8fr 1.4fr;
+    gap: 8px;
+}
+
+.btn-charge {
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+}
+
+.btn-charge span { font-size: 0.7rem; font-weight: 400; opacity: 0.9; }
+
+/* Custom Modals Divider */
+.divider-text {
+    text-align: center;
+    margin: 15px 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-light);
+    position: relative;
+}

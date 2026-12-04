@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block page_title %}<i class="fas fa-users me-2"></i>Customers{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-md-5">
+        <form method="GET" class="d-flex gap-2">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" name="search" class="form-control" placeholder="Search by name or phone..." value="{{ search }}">
+                <button class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-7 text-end">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+            <i class="fas fa-plus me-2"></i>Add Customer
+        </button>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-custom-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr><th>Name</th><th>Phone</th><th>City</th><th>Total Purchases</th><th>Bills</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for c in customers.items %}
+                <tr>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td>{{ c.phone or '—' }}</td>
+                    <td>{{ c.city or '—' }}</td>
+                    <td>₹{{ "{:.2f}".format(c.total_purchases) }}</td>
+                    <td><span class="badge bg-primary">{{ c.purchase_count() }}</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{{ url_for('customers.view', id=c.id) }}" class="btn btn-sm btn-icon btn-outline-info" title="View"><i class="fas fa-eye"></i></a>
+                            <a href="{{ url_for('customers.edit', id=c.id) }}" class="btn btn-sm btn-icon btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-users fa-2x mb-2"></i><p>No customers found</p></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Customer Modal -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content modal-custom">
+        <div class="modal-header"><h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add Customer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form method="POST" action="{{ url_for('customers.add') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Name *</label><input type="text" name="name" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Phone</label><input type="tel" name="phone" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">City</label><input type="text" name="city" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Add Customer</button></div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

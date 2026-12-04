@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Shop Settings{% endblock %}
+{% block page_title %}<i class="fas fa-cog me-2"></i>Shop Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form method="POST" action="{{ url_for('settings.update') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Store Details -->
+            <div class="card-custom mb-4">
+                <div class="card-custom-header"><h5><i class="fas fa-store me-2"></i>Store Information</h5></div>
+                <div class="card-custom-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Shop Name</label>
+                        <input type="text" name="shop_name" class="form-control form-control-sm" value="{{ settings.get('shop_name', 'Navdurga Selection') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tagline / Slogan</label>
+                        <input type="text" name="shop_tagline" class="form-control form-control-sm" value="{{ settings.get('shop_tagline', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">GSTIN (GST Tax Number)</label>
+                        <input type="text" name="shop_gst" class="form-control form-control-sm" value="{{ settings.get('shop_gst', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Currency Symbol</label>
+                        <input type="text" name="currency_symbol" class="form-control form-control-sm" value="{{ settings.get('currency_symbol', '₹') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Phone</label>
+                        <input type="text" name="shop_phone" class="form-control form-control-sm" value="{{ settings.get('shop_phone', '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" name="shop_email" class="form-control form-control-sm" value="{{ settings.get('shop_email', '') }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Address</label>
+                        <textarea name="shop_address" class="form-control form-control-sm" rows="2">{{ settings.get('shop_address', '') }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice & Receipt Printer Settings -->
+            <div class="card-custom mb-4">
+                <div class="card-custom-header"><h5><i class="fas fa-print me-2"></i>Invoice & Printer Settings</h5></div>
+                <div class="card-custom-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">CGST Rate (%)</label>
+                        <input type="number" name="tax_cgst" class="form-control form-control-sm" value="{{ settings.get('tax_cgst', '9') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">SGST Rate (%)</label>
+                        <input type="number" name="tax_sgst" class="form-control form-control-sm" value="{{ settings.get('tax_sgst', '9') }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Invoice No Prefix</label>
+                        <input type="text" name="invoice_prefix" class="form-control form-control-sm" value="{{ settings.get('invoice_prefix', 'INV') }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Purchase No Prefix</label>
+                        <input type="text" name="purchase_prefix" class="form-control form-control-sm" value="{{ settings.get('purchase_prefix', 'PO') }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Return No Prefix</label>
+                        <input type="text" name="return_prefix" class="form-control form-control-sm" value="{{ settings.get('return_prefix', 'RET') }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Invoice Footer Note</label>
+                        <textarea name="invoice_footer" class="form-control form-control-sm" rows="2">{{ settings.get('invoice_footer', '') }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discount & Permission Limits -->
+            <div class="card-custom mb-4">
+                <div class="card-custom-header"><h5><i class="fas fa-percentage me-2"></i>Discount Limits</h5></div>
+                <div class="card-custom-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Cashier Max Discount (%)</label>
+                        <input type="number" name="cashier_max_discount" class="form-control form-control-sm" value="{{ settings.get('cashier_max_discount', '10') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Manager Max Discount (%)</label>
+                        <input type="number" name="manager_max_discount" class="form-control form-control-sm" value="{{ settings.get('manager_max_discount', '30') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Low Stock Warning Threshold</label>
+                        <input type="number" name="low_stock_threshold" class="form-control form-control-sm" value="{{ settings.get('low_stock_threshold', '5') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Interface Color Theme</label>
+                        <select name="theme" class="form-select form-select-sm">
+                            <option value="light" {% if settings.get('theme') == 'light' %}selected{% endif %}>Light Mode</option>
+                            <option value="dark" {% if settings.get('theme') == 'dark' %}selected{% endif %}>Dark Mode</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logo Upload -->
+            <div class="card-custom mb-4">
+                <div class="card-custom-header"><h5><i class="fas fa-image me-2"></i>Store Logo</h5></div>
+                <div class="card-custom-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Upload Logo Image (PNG/JPG)</label>
+                        <input type="file" name="shop_logo" class="form-control form-control-sm" accept="image/*">
+                    </div>
+                    {% if settings.get('shop_logo') %}
+                    <div class="mt-2">
+                        <p class="text-muted small mb-1">Current Store Logo:</p>
+                        <img src="{{ url_for('static', filename='uploads/logos/' + settings.get('shop_logo')) }}" alt="Shop Logo" class="img-fluid rounded border p-2 bg-light" style="max-height: 80px;">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-2"></i>Save All Settings</button>
+        </form>
+    </div>
+
+    <!-- Backup & Database Management -->
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-custom-header"><h5><i class="fas fa-database me-2"></i>Database Backups</h5></div>
+            <div class="card-custom-body">
+                <p class="text-muted small">Generate database exports or trigger backups. Data backups are exported as standard SQL dumps and stored in the <code>backups/</code> directory.</p>
+                <form method="POST" action="{{ url_for('settings.backup') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success btn-sm w-100 mb-2"><i class="fas fa-download me-2"></i>Backup Database Now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

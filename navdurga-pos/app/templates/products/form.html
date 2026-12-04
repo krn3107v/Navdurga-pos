@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if product else 'Add' }} Product{% endblock %}
+{% block page_title %}<i class="fas fa-box-open me-2"></i>{{ 'Edit' if product else 'Add' }} Product{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-custom-header">
+                <h5>{{ 'Edit' if product else 'Add New' }} Product</h5>
+            </div>
+            <div class="card-custom-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Product Name *</label>
+                            <input type="text" name="name" class="form-control" value="{{ product.name if product else '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">SKU</label>
+                            <input type="text" name="sku" class="form-control" value="{{ product.sku if product else '' }}" placeholder="Auto if blank">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category</label>
+                            <select name="category_id" class="form-select">
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if product and product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Supplier</label>
+                            <select name="supplier_id" class="form-select">
+                                <option value="">Select Supplier</option>
+                                {% for sup in suppliers %}
+                                <option value="{{ sup.id }}" {% if product and product.supplier_id == sup.id %}selected{% endif %}>{{ sup.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Brand</label>
+                            <input type="text" name="brand" class="form-control" value="{{ product.brand if product else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Fabric</label>
+                            <input type="text" name="fabric" class="form-control" value="{{ product.fabric if product else '' }}" placeholder="Cotton, Silk...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Size</label>
+                            <select name="size" class="form-select">
+                                <option value="">—</option>
+                                {% for s in ['XS','S','M','L','XL','XXL','Free Size','28','30','32','34','36','38','40'] %}
+                                <option value="{{ s }}" {% if product and product.size == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Color</label>
+                            <input type="text" name="color" class="form-control" value="{{ product.color if product else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Purchase Price (₹) *</label>
+                            <input type="number" name="purchase_price" class="form-control" step="0.01" min="0" value="{{ product.purchase_price if product else '0' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Selling Price (₹) *</label>
+                            <input type="number" name="selling_price" class="form-control" step="0.01" min="0" value="{{ product.selling_price if product else '0' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">GST %</label>
+                            <select name="gst_percent" class="form-select">
+                                {% for g in [0, 5, 12, 18, 28] %}
+                                <option value="{{ g }}" {% if product and product.gst_percent|int == g %}selected{% endif %}>{{ g }}%</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% if not product %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Opening Stock</label>
+                            <input type="number" name="stock_quantity" class="form-control" min="0" value="0">
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Minimum Stock</label>
+                            <input type="number" name="minimum_stock" class="form-control" min="0" value="{{ product.minimum_stock if product else '5' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Rack Number</label>
+                            <input type="text" name="rack_number" class="form-control" value="{{ product.rack_number if product else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Barcode</label>
+                            <input type="text" name="barcode" class="form-control" value="{{ product.barcode if product else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Product Image</label>
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" class="form-control" rows="3">{{ product.description if product else '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>{{ 'Update' if product else 'Add' }} Product
+                        </button>
+                        <a href="{{ url_for('products.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        {% if product and product.image %}
+        <div class="card-custom mb-3">
+            <div class="card-custom-body text-center">
+                <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" class="img-fluid rounded" style="max-height:200px">
+                <p class="text-muted small mt-2">Current Image</p>
+            </div>
+        </div>
+        {% endif %}
+        {% if product %}
+        <div class="card-custom">
+            <div class="card-custom-header"><h6>Stock Info</h6></div>
+            <div class="card-custom-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Current Stock</span>
+                    <strong class="text-{{ product.stock_status()[1] }}">{{ product.stock_quantity }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Min Stock</span>
+                    <span>{{ product.minimum_stock }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Profit Margin</span>
+                    <span class="text-success">{{ product.profit_percent() }}%</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

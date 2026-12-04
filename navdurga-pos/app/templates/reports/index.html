@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Business Reports{% endblock %}
+{% block page_title %}<i class="fas fa-chart-bar me-2"></i>Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Reports Menu Grid -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-body text-center py-4">
+                <div class="kpi-icon bg-primary bg-opacity-15 text-primary mx-auto mb-3"><i class="fas fa-receipt fa-lg"></i></div>
+                <h5>Sales Report</h5>
+                <p class="text-muted small">Daily, weekly, monthly and date-wise sales figures with total billing and discount summaries.</p>
+                <a href="{{ url_for('reports.sales_report') }}" class="btn btn-outline-primary btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-body text-center py-4">
+                <div class="kpi-icon bg-success bg-opacity-15 text-success mx-auto mb-3"><i class="fas fa-warehouse fa-lg"></i></div>
+                <h5>Stock Report</h5>
+                <p class="text-muted small">Real-time inventory levels, total value of stock in store at purchase cost and selling price.</p>
+                <a href="{{ url_for('reports.stock_report') }}" class="btn btn-outline-success btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    {% if current_user.is_manager() %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-body text-center py-4">
+                <div class="kpi-icon bg-danger bg-opacity-15 text-danger mx-auto mb-3"><i class="fas fa-calculator fa-lg"></i></div>
+                <h5>Profit & Loss</h5>
+                <p class="text-muted small">Analysis of revenues against product costs to compute net profits and operating margins.</p>
+                <a href="{{ url_for('reports.profit_loss') }}" class="btn btn-outline-danger btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-body text-center py-4">
+                <div class="kpi-icon bg-warning bg-opacity-15 text-warning mx-auto mb-3"><i class="fas fa-file-invoice-dollar fa-lg"></i></div>
+                <h5>GST Tax Report</h5>
+                <p class="text-muted small">GST input and output details with CGST and SGST splits for clean tax filings.</p>
+                <a href="{{ url_for('reports.gst_report') }}" class="btn btn-outline-warning btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-body text-center py-4">
+                <div class="kpi-icon bg-secondary bg-opacity-15 text-secondary mx-auto mb-3"><i class="fas fa-undo fa-lg"></i></div>
+                <h5>Returns & Exchanges</h5>
+                <p class="text-muted small">Daily, weekly, and monthly customer return history and refund summaries.</p>
+                <a href="{{ url_for('reports.returns_report') }}" class="btn btn-outline-secondary btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}<i class="fas fa-chart-pie me-2"></i>Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.kpi-card { position:relative; overflow:hidden; }
+.kpi-card::before { content:''; position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; opacity:0.1; }
+.kpi-icon { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Cards Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card-custom kpi-card">
+            <div class="card-custom-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="kpi-icon bg-primary bg-opacity-15 text-primary"><i class="fas fa-rupee-sign"></i></div>
+                    <span class="badge bg-success-subtle text-success">Today</span>
+                </div>
+                <h3 class="kpi-value">{{ shop_settings.get('currency_symbol', '₹') }}{{ "%.2f"|format(stats.today_sales) }}</h3>
+                <p class="kpi-label">Today's Sales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-custom kpi-card">
+            <div class="card-custom-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="kpi-icon bg-purple bg-opacity-15 text-purple"><i class="fas fa-calendar-alt"></i></div>
+                    <span class="badge bg-purple-subtle text-purple">Month</span>
+                </div>
+                <h3 class="kpi-value">{{ shop_settings.get('currency_symbol', '₹') }}{{ "%.2f"|format(stats.monthly_sales) }}</h3>
+                <p class="kpi-label">Monthly Sales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-custom kpi-card">
+            <div class="card-custom-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="kpi-icon bg-info bg-opacity-15 text-info"><i class="fas fa-boxes"></i></div>
+                    <span class="badge bg-info-subtle text-info">Active</span>
+                </div>
+                <h3 class="kpi-value">{{ stats.total_products }}</h3>
+                <p class="kpi-label">Total Products</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-custom kpi-card">
+            <div class="card-custom-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="kpi-icon bg-success bg-opacity-15 text-success"><i class="fas fa-users"></i></div>
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                </div>
+                <h3 class="kpi-value">{{ stats.total_customers }}</h3>
+                <p class="kpi-label">Total Customers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards Row 2 -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card-custom kpi-card">
+            <div class="card-custom-body">
+                <div class="kpi-icon bg-warning bg-opacity-15 text-warning mb-3"><i class="fas fa-truck"></i></div>
+                <h3 class="kpi-value">{{ stats.total_suppliers }}</h3>
+                <p class="kpi-label">Suppliers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card-custom kpi-card">
+            <div class="card-custom-body">
+                <div class="kpi-icon bg-danger bg-opacity-15 text-danger mb-3"><i class="fas fa-shopping-bag"></i></div>
+                <h3 class="kpi-value">{{ shop_settings.get('currency_symbol', '₹') }}{{ "%.2f"|format(stats.total_purchase) }}</h3>
+                <p class="kpi-label">Total Purchase</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a href="{{ url_for('products.index') }}?stock_filter=low" class="text-decoration-none">
+        <div class="card-custom kpi-card border-warning">
+            <div class="card-custom-body">
+                <div class="kpi-icon bg-warning bg-opacity-15 text-warning mb-3"><i class="fas fa-exclamation-triangle"></i></div>
+                <h3 class="kpi-value text-warning">{{ stats.low_stock_count }}</h3>
+                <p class="kpi-label">Low Stock Items</p>
+            </div>
+        </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a href="{{ url_for('products.index') }}?stock_filter=out" class="text-decoration-none">
+        <div class="card-custom kpi-card border-danger">
+            <div class="card-custom-body">
+                <div class="kpi-icon bg-danger bg-opacity-15 text-danger mb-3"><i class="fas fa-times-circle"></i></div>
+                <h3 class="kpi-value text-danger">{{ stats.out_of_stock_count }}</h3>
+                <p class="kpi-label">Out of Stock</p>
+            </div>
+        </div>
+        </a>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="quick-actions-bar">
+            <span class="qa-label">Quick Actions:</span>
+            <a href="{{ url_for('pos.index') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-cash-register me-1"></i>New Bill
+            </a>
+            <a href="{{ url_for('products.add') }}" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-plus me-1"></i>Add Product
+            </a>
+            <a href="{{ url_for('purchases.add') }}" class="btn btn-outline-success btn-sm">
+                <i class="fas fa-shopping-bag me-1"></i>New Purchase
+            </a>
+            <a href="{{ url_for('returns.index') }}" class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-undo me-1"></i>Process Return
+            </a>
+            <a href="{{ url_for('reports.sales_report') }}" class="btn btn-outline-info btn-sm">
+                <i class="fas fa-chart-bar me-1"></i>Reports
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Charts + Tables Row -->
+<div class="row g-4 mb-4">
+    <!-- Sales Chart -->
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-custom-header">
+                <h6><i class="fas fa-chart-line me-2"></i>Revenue — Last 6 Months</h6>
+            </div>
+            <div class="card-custom-body">
+                <canvas id="revenueChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Top Products -->
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-header">
+                <h6><i class="fas fa-fire me-2 text-danger"></i>Top Selling (30 days)</h6>
+            </div>
+            <div class="card-custom-body">
+                {% if top_products %}
+                {% for p in top_products %}
+                <div class="top-product-item">
+                    <div class="top-product-rank">{{ loop.index }}</div>
+                    <div class="flex-grow-1">
+                        <div class="top-product-name">{{ p.name }}</div>
+                        <div class="progress mt-1" style="height:4px;">
+                            <div class="progress-bar bg-primary" style="width:{{ [(p.total_qty / top_products[0].total_qty * 100)|int, 100]|min }}%"></div>
+                        </div>
+                    </div>
+                    <div class="top-product-qty"><strong>{{ p.total_qty }}</strong> sold</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center text-muted py-4"><i class="fas fa-chart-bar fa-2x mb-2"></i><p>No sales data yet</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Sales Chart + Recent Sales -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card-custom">
+            <div class="card-custom-header">
+                <h6><i class="fas fa-chart-bar me-2"></i>Daily Sales (7 days)</h6>
+            </div>
+            <div class="card-custom-body">
+                <canvas id="dailyChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card-custom">
+            <div class="card-custom-header d-flex justify-content-between align-items-center">
+                <h6><i class="fas fa-receipt me-2"></i>Recent Bills</h6>
+                <a href="{{ url_for('pos.sales_list') }}" class="btn btn-xs btn-outline-primary">View All</a>
+            </div>
+            <div class="card-custom-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Payment</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                            <tr>
+                                <td><a href="{{ url_for('pos.invoice', sale_id=sale.id) }}" class="invoice-link">{{ sale.invoice_number }}</a></td>
+                                <td>{{ sale.customer_name or 'Walk-in' }}</td>
+                                <td><strong>₹{{ "%.2f"|format(sale.grand_total) }}</strong></td>
+                                <td><span class="badge bg-light text-dark">{{ sale.payment_method|upper }}</span></td>
+                                <td><span class="badge bg-{{ sale.status_badge() }}">{{ sale.status|title }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-muted py-3">No sales yet today</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Alerts -->
+{% if low_stock or out_of_stock %}
+<div class="row g-4">
+    {% if out_of_stock %}
+    <div class="col-lg-6">
+        <div class="card-custom border-danger">
+            <div class="card-custom-header bg-danger text-white">
+                <h6 class="mb-0"><i class="fas fa-exclamation-circle me-2"></i>Out of Stock ({{ out_of_stock|length }})</h6>
+            </div>
+            <div class="card-custom-body p-0">
+                <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                <table class="table table-custom mb-0">
+                    <tbody>
+                    {% for p in out_of_stock[:10] %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td><span class="text-muted">{{ p.sku }}</span></td>
+                        <td><span class="badge bg-danger">0 left</span></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if low_stock %}
+    <div class="col-lg-6">
+        <div class="card-custom border-warning">
+            <div class="card-custom-header bg-warning text-dark">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Low Stock ({{ low_stock|length }})</h6>
+            </div>
+            <div class="card-custom-body p-0">
+                <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                <table class="table table-custom mb-0">
+                    <tbody>
+                    {% for p in low_stock[:10] %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td><span class="text-muted">{{ p.sku }}</span></td>
+                        <td><span class="badge bg-warning text-dark">{{ p.stock_quantity }} left</span></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+const monthlyData = {{ monthly_data | tojson }};
+initDashboardCharts(monthlyData);
+</script>
+{% endblock %}

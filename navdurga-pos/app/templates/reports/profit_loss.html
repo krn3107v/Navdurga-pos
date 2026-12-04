@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Profit & Loss Statement{% endblock %}
+{% block page_title %}<i class="fas fa-calculator me-2"></i>Profit & Loss Statement{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+    <div class="card-custom-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">From Date</label>
+                <input type="date" name="from_date" class="form-control form-control-sm" value="{{ from_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">To Date</label>
+                <input type="date" name="to_date" class="form-control form-control-sm" value="{{ to_date }}">
+            </div>
+            <div class="col-md-6 d-flex gap-2">
+                <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-sync me-1"></i>Filter</button>
+                <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card-custom">
+            <div class="card-custom-header"><h6>Income Statement Summary</h6></div>
+            <div class="card-custom-body">
+                <table class="table table-borderless align-middle">
+                    <tr class="fs-5">
+                        <td><strong>Revenue / Total Sales</strong></td>
+                        <td class="text-end text-success"><strong>₹{{ "%.2f"|format(revenue) }}</strong></td>
+                    </tr>
+                    <tr class="text-muted small">
+                        <td class="ps-3">Cost of Goods Sold (COGS)</td>
+                        <td class="text-end">-₹{{ "%.2f"|format(cost) }}</td>
+                    </tr>
+                    <tr class="border-top fs-4">
+                        <td><strong>Gross Profit</strong></td>
+                        <td class="text-end text-primary"><strong>₹{{ "%.2f"|format(profit) }}</strong></td>
+                    </tr>
+                    <tr class="text-muted small">
+                        <td class="ps-3">Gross Margin (%)</td>
+                        <td class="text-end">{{ "%.2f"|format(margin) }}%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-custom">
+            <div class="card-custom-header"><h6>Purchase Outlays (Selected Period)</h6></div>
+            <div class="card-custom-body text-center py-4">
+                <h5 class="text-muted">Total Paid for Stock</h5>
+                <h2 class="text-danger">₹{{ "%.2f"|format(total_purchase) }}</h2>
+                <p class="text-muted small mb-0">Represents cash outflows towards suppliers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

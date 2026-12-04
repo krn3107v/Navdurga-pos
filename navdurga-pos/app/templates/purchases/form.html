@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}New Purchase Order{% endblock %}
+{% block page_title %}<i class="fas fa-shopping-bag me-2"></i>New Purchase Order{% endblock %}
+
+{% block content %}
+<div class="card-custom">
+    <div class="card-custom-header"><h5>Create Purchase Order</h5></div>
+    <div class="card-custom-body">
+        <form method="POST" id="purchaseForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Supplier *</label>
+                    <select name="supplier_id" class="form-select" required>
+                        <option value="">Select Supplier</option>
+                        {% for sup in suppliers %}
+                        <option value="{{ sup.id }}">{{ sup.name }} ({{ sup.company }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Supplier Invoice No</label>
+                    <input type="text" name="invoice_number" class="form-control" placeholder="Inv-1234">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Purchase Date *</label>
+                    <input type="date" name="purchase_date" class="form-control" value="{{ today }}" required>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">Order Items</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered table-sm align-middle" id="itemsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product *</th>
+                            <th width="120">Qty *</th>
+                            <th width="140">Cost Price (Excl GST) *</th>
+                            <th width="120">GST %</th>
+                            <th width="140">Total Amount</th>
+                            <th width="50"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody">
+                        <tr class="item-row">
+                            <td>
+                                <select name="product_id[]" class="form-select select-product" required onchange="onProductSelect(this)">
+                                    <option value="">Select Product</option>
+                                    {% for p in products %}
+                                    <option value="{{ p.id }}" data-price="{{ p.purchase_price }}" data-gst="{{ p.gst_percent }}">{{ p.name }} ({{ p.sku }})</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="number" name="quantity[]" class="form-control item-qty" min="1" value="1" required oninput="calculateRowTotal(this)"></td>
+                            <td><input type="number" name="purchase_price[]" class="form-control item-price" min="0" step="0.01" value="0" required oninput="calculateRowTotal(this)"></td>
+                            <td>
+                                <select name="gst_percent[]" class="form-select item-gst" onchange="calculateRowTotal(this)">
+                                    {% for g in [0, 5, 12, 18, 28] %}<option value="{{ g }}">{{ g }}%</option>{% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="number" class="form-control item-total" readonly value="0"></td>
+                            <td><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="button" class="btn btn-outline-primary btn-sm mb-4" onclick="addRow()"><i class="fas fa-plus me-1"></i>Add Row</button>
+
+            <div class="row justify-content-end mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2"><span>Subtotal (Excl Tax)</span><strong id="subtotalDisplay">₹0.00</strong></div>
+                            <div class="d-flex justify-content-between mb-2"><span>GST Amount</span><strong id="gstDisplay">₹0.00</strong></div>
+                            <div class="d-flex justify-content-between border-top pt-2 mb-3"><h5>Grand Total</h5><h5 id="totalDisplay" class="text-primary">₹0.00</h5></div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Amount Paid</label>
+                                <input type="number" name="paid_amount" id="paidAmount" class="form-control" step="0.01" value="0" oninput="calculateBalance()">
+                            </div>
+                            <div class="d-flex justify-content-between mb-3 text-danger"><span>Balance Due</span><strong id="balanceDisplay">₹0.00</strong></div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Payment Method</label>
+                                <select name="payment_method" class="form-select">
+                                    <option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank">Bank Transfer</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check-circle me-2"></i>Save Purchase Order</button>
+                <a href="{{ url_for('purchases.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function onProductSelect(select) {
+    const row = select.closest('.item-row');
+    const option = select.options[select.selectedIndex];
+    if (option && option.value) {
+        row.querySelector('.item-price').value = option.dataset.price;
+        row.querySelector('.item-gst').value = Math.round(parseFloat(option.dataset.gst));
+    }
+    calculateRowTotal(select);
+}
+
+function calculateRowTotal(el) {
+    const row = el.closest('.item-row');
+    const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+    const price = parseFloat(row.querySelector('.item-price').value) || 0;
+    const gst = parseFloat(row.querySelector('.item-gst').value) || 0;
+
+    const netTotal = qty * price;
+    const gstAmount = netTotal * gst / 100;
+    row.querySelector('.item-total').value = (netTotal + gstAmount).toFixed(2);
+
+    calculateSummary();
+}
+
+function calculateSummary() {
+    let subtotal = 0;
+    let gstTotal = 0;
+
+    document.querySelectorAll('.item-row').forEach(row => {
+        const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+        const price = parseFloat(row.querySelector('.item-price').value) || 0;
+        const gst = parseFloat(row.querySelector('.item-gst').value) || 0;
+
+        const rowSub = qty * price;
+        const rowGst = rowSub * gst / 100;
+
+        subtotal += rowSub;
+        gstTotal += rowGst;
+    });
+
+    const grandTotal = subtotal + gstTotal;
+    document.getElementById('subtotalDisplay').innerText = '₹' + subtotal.toFixed(2);
+    document.getElementById('gstDisplay').innerText = '₹' + gstTotal.toFixed(2);
+    document.getElementById('totalDisplay').innerText = '₹' + grandTotal.toFixed(2);
+
+    calculateBalance();
+}
+
+function calculateBalance() {
+    const grandText = document.getElementById('totalDisplay').innerText.replace('₹', '');
+    const grandTotal = parseFloat(grandText) || 0;
+    const paid = parseFloat(document.getElementById('paidAmount').value) || 0;
+    const balance = grandTotal - paid;
+    document.getElementById('balanceDisplay').innerText = '₹' + Math.max(0, balance).toFixed(2);
+}
+
+function addRow() {
+    const body = document.getElementById('itemsBody');
+    const firstRow = body.querySelector('.item-row');
+    const newRow = firstRow.cloneNode(true);
+    newRow.querySelector('.select-product').selectedIndex = 0;
+    newRow.querySelector('.item-qty').value = 1;
+    newRow.querySelector('.item-price').value = 0;
+    newRow.querySelector('.item-gst').selectedIndex = 0;
+    newRow.querySelector('.item-total').value = 0;
+    body.appendChild(newRow);
+}
+
+function removeRow(btn) {
+    const rows = document.querySelectorAll('.item-row');
+    if (rows.length > 1) {
+        btn.closest('.item-row').remove();
+        calculateSummary();
+    } else {
+        alert('Order must contain at least one item.');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}GST Tax Report{% endblock %}
+{% block page_title %}<i class="fas fa-file-invoice-dollar me-2"></i>GST Tax Report{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+    <div class="card-custom-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">From Date</label>
+                <input type="date" name="from_date" class="form-control form-control-sm" value="{{ from_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">To Date</label>
+                <input type="date" name="to_date" class="form-control form-control-sm" value="{{ to_date }}">
+            </div>
+            <div class="col-md-6 d-flex gap-2">
+                <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-sync me-1"></i>Filter</button>
+                <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">CGST (Central Tax)</h6>
+                <h3>₹{{ "%.2f"|format(total_cgst) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">SGST (State Tax)</h6>
+                <h3>₹{{ "%.2f"|format(total_sgst) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total GST Collected</h6>
+                <h3>₹{{ "%.2f"|format(total_gst) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-custom-header"><h6>Tax Details from Sales</h6></div>
+    <div class="card-custom-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr><th>Invoice No</th><th>Date</th><th>Grand Total</th><th>Central Tax (CGST)</th><th>State Tax (SGST)</th><th>Total GST</th></tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td><a href="{{ url_for('pos.invoice', sale_id=sale.id) }}">{{ sale.invoice_number }}</a></td>
+                        <td>{{ sale.sale_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>₹{{ "%.2f"|format(sale.grand_total) }}</td>
+                        <td>₹{{ "%.2f"|format(sale.cgst) }}</td>
+                        <td>₹{{ "%.2f"|format(sale.sgst) }}</td>
+                        <td>₹{{ "%.2f"|format(sale.gst_amount) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No taxable sales in selected date range.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Sales Report{% endblock %}
+{% block page_title %}<i class="fas fa-receipt me-2"></i>Sales Report{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+    <div class="card-custom-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">From Date</label>
+                <input type="date" name="from_date" class="form-control form-control-sm" value="{{ from_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">To Date</label>
+                <input type="date" name="to_date" class="form-control form-control-sm" value="{{ to_date }}">
+            </div>
+            <div class="col-md-6 d-flex gap-2">
+                <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-sync me-1"></i>Filter</button>
+                <a href="{{ url_for('reports.export_sales_excel') }}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-success btn-sm"><i class="fas fa-file-excel me-1"></i>Export Excel</a>
+                <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Revenue</h6>
+                <h3>₹{{ "%.2f"|format(total_revenue) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Discount Given</h6>
+                <h3>₹{{ "%.2f"|format(total_discount) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Tax Collected</h6>
+                <h3>₹{{ "%.2f"|format(total_gst) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-custom-header"><h6>Bills List</h6></div>
+    <div class="card-custom-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr><th>Invoice No</th><th>Date</th><th>Customer</th><th>Subtotal</th><th>Discount</th><th>GST</th><th>Grand Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td><a href="{{ url_for('pos.invoice', sale_id=sale.id) }}">{{ sale.invoice_number }}</a></td>
+                        <td>{{ sale.sale_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>{{ sale.customer_name }}</td>
+                        <td>₹{{ "%.2f"|format(sale.subtotal) }}</td>
+                        <td>₹{{ "%.2f"|format(sale.product_discount + sale.bill_discount) }}</td>
+                        <td>₹{{ "%.2f"|format(sale.gst_amount) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(sale.grand_total) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No sales records in selected date range.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block page_title %}<i class="fas fa-box-open me-2"></i>Products{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-md-4">
+        <form class="search-form" method="GET">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" name="search" class="form-control" placeholder="Search name, SKU, barcode..." value="{{ search }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-md-3">
+        <form method="GET" id="filterForm">
+            <select name="category_id" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <div class="col-md-2">
+        <select name="stock_filter" class="form-select" onchange="this.form.submit()" form="filterForm">
+            <option value="">All Stock</option>
+            <option value="low" {% if stock_filter=='low' %}selected{% endif %}>Low Stock</option>
+            <option value="out" {% if stock_filter=='out' %}selected{% endif %}>Out of Stock</option>
+        </select>
+    </div>
+    <div class="col-md-3 text-end">
+        {% if current_user.is_manager() %}
+        <a href="{{ url_for('products.add') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Product
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-custom-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th width="50">Image</th>
+                        <th>Product Name</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>GST%</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th width="120">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products.items %}
+                    <tr>
+                        <td>
+                            {% if product.image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" class="product-thumb" alt="{{ product.name }}">
+                            {% else %}
+                            <div class="product-thumb-placeholder"><i class="fas fa-image"></i></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ product.name }}</strong>
+                            {% if product.color %}<br><small class="text-muted"><i class="fas fa-circle me-1" style="color:{{ product.color }}"></i>{{ product.color }}</small>{% endif %}
+                            {% if product.size %}<span class="badge bg-light text-dark ms-1">{{ product.size }}</span>{% endif %}
+                        </td>
+                        <td><code>{{ product.sku or '—' }}</code></td>
+                        <td>{{ product.category.name if product.category else '—' }}</td>
+                        <td>
+                            <strong>₹{{ "{:.2f}".format(product.selling_price) }}</strong>
+                            <br><small class="text-muted">Cost: ₹{{ "{:.2f}".format(product.purchase_price) }}</small>
+                        </td>
+                        <td>{{ product.gst_percent }}%</td>
+                        <td>
+                            <span class="badge bg-{{ product.stock_status()[1] }}">
+                                {{ product.stock_quantity }} units
+                            </span>
+                            <br><small class="text-muted">Min: {{ product.minimum_stock }}</small>
+                        </td>
+                        <td>
+                            {% set status, color = product.stock_status() %}
+                            <span class="badge bg-{{ color }}">{{ status }}</span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                {% if current_user.is_manager() %}
+                                <a href="{{ url_for('products.edit', id=product.id) }}" class="btn btn-sm btn-icon btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                                {% if current_user.is_admin() %}
+                                <form method="POST" action="{{ url_for('products.delete', id=product.id) }}" class="d-inline" onsubmit="return confirm('Delete this product?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-icon btn-outline-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9" class="text-center text-muted py-4"><i class="fas fa-box-open fa-2x mb-2"></i><p>No products found</p></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        {% if products.pages > 1 %}
+        <div class="d-flex justify-content-between align-items-center p-3 border-top">
+            <small class="text-muted">Showing {{ products.first }} to {{ products.last }} of {{ products.total }} products</small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if products.has_prev %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.prev_num }}&search={{ search }}">Prev</a></li>
+                    {% endif %}
+                    {% for p in products.iter_pages() %}
+                    <li class="page-item {% if p == products.page %}active{% endif %}">
+                        <a class="page-link" href="?page={{ p }}&search={{ search }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_num }}&search={{ search }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}<i class="fas fa-user-shield me-2"></i>User Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Users List Panel -->
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-custom-header d-flex justify-content-between align-items-center">
+                <h6>All Staff Accounts</h6>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                    <i class="fas fa-user-plus me-1"></i>Create New User
+                </button>
+            </div>
+            <div class="card-custom-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr><th>Name</th><th>Username</th><th>Role</th><th>Phone</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-mini">{{ u.full_name[0] if u.full_name else u.username[0] }}</div>
+                                        <div><strong>{{ u.full_name or '—' }}</strong><br><small class="text-muted">{{ u.email }}</small></div>
+                                    </div>
+                                </td>
+                                <td><code>{{ u.username }}</code></td>
+                                <td><span class="badge bg-{{ u.get_role_badge() }}">{{ u.role.name }}</span></td>
+                                <td>{{ u.phone or '—' }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if u.is_active else 'danger' }}">
+                                        {{ 'Active' if u.is_active else 'Disabled' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="btn btn-sm btn-icon btn-outline-primary"
+                                                onclick="openEditUser({{ u.id }}, '{{ u.full_name or '' }}', '{{ u.email }}', '{{ u.phone or '' }}', {{ u.role_id }}, {{ 'true' if u.is_active else 'false' }})"
+                                                title="Edit Profile"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-sm btn-icon btn-outline-warning"
+                                                onclick="openResetPwd({{ u.id }}, '{{ u.username }}')"
+                                                title="Reset Password"><i class="fas fa-key"></i></button>
+                                        {% if u.id != current_user.id %}
+                                        <form method="POST" action="{{ url_for('users.toggle', id=u.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-icon btn-outline-{{ 'danger' if u.is_active else 'success' }}"
+                                                    title="{{ 'Disable' if u.is_active else 'Enable' }} Account">
+                                                <i class="fas fa-power-off"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Logs Panel -->
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-custom-header"><h6>Recent Activity Logs</h6></div>
+            <div class="card-custom-body p-0" style="max-height: 500px; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    {% for log in logs %}
+                    <div class="list-group-item bg-transparent py-3 border-bottom-dashed">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong class="text-primary small">{{ log.user.username if log.user else 'System' }}</strong>
+                            <small class="text-muted">{{ log.created_at.strftime('%H:%M %d-%m') }}</small>
+                        </div>
+                        <p class="mb-1 text-dark-emphasis small">{{ log.action }}</p>
+                        {% if log.ip_address %}<span class="badge bg-light text-muted font-monospace" style="font-size: 9px;">IP: {{ log.ip_address }}</span>{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">No recent activity logs.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content modal-custom">
+            <div class="modal-header"><h5>Create Account</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form method="POST" action="{{ url_for('users.add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body row g-3">
+                    <div class="col-md-6"><label class="form-label">Username *</label><input type="text" name="username" class="form-control form-control-sm" required></div>
+                    <div class="col-md-6"><label class="form-label">Password *</label><input type="password" name="password" class="form-control form-control-sm" required></div>
+                    <div class="col-12"><label class="form-label">Full Name</label><input type="text" name="full_name" class="form-control form-control-sm"></div>
+                    <div class="col-md-6"><label class="form-label">Email *</label><input type="email" name="email" class="form-control form-control-sm" required></div>
+                    <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control form-control-sm"></div>
+                    <div class="col-12">
+                        <label class="form-label">Assign System Role</label>
+                        <select name="role_id" class="form-select form-select-sm">
+                            {% for r in roles %}<option value="{{ r.id }}">{{ r.name }} ({{ r.description }})</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Create Account</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content modal-custom">
+            <div class="modal-header"><h5>Edit User Profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form method="POST" id="editUserForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body row g-3">
+                    <div class="col-12"><label class="form-label">Full Name</label><input type="text" name="full_name" id="editFullName" class="form-control form-control-sm"></div>
+                    <div class="col-md-6"><label class="form-label">Email *</label><input type="email" name="email" id="editEmail" class="form-control form-control-sm" required></div>
+                    <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" id="editPhone" class="form-control form-control-sm"></div>
+                    <div class="col-12">
+                        <label class="form-label">Assigned Role</label>
+                        <select name="role_id" id="editRole" class="form-select form-select-sm">
+                            {% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Account Status</label>
+                        <select name="is_active" id="editStatus" class="form-select form-select-sm">
+                            <option value="1">Active / Enabled</option>
+                            <option value="0">Disabled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save Changes</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPwdModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content modal-custom">
+            <div class="modal-header"><h5 class="modal-title">Reset Password</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form method="POST" id="resetPwdForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Reset password for: <strong id="resetPwdUsername" class="text-danger"></strong></label>
+                        <input type="password" name="new_password" class="form-control form-control-sm" placeholder="New password (min 6 chars)" minlength="6" required>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-warning">Reset Password</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditUser(id, name, email, phone, roleId, isActive) {
+    document.getElementById('editFullName').value = name;
+    document.getElementById('editEmail').value = email;
+    document.getElementById('editPhone').value = phone;
+    document.getElementById('editRole').value = roleId;
+    document.getElementById('editStatus').value = isActive ? "1" : "0";
+    document.getElementById('editUserForm').action = '/users/edit/' + id;
+    new bootstrap.Modal(document.getElementById('editUserModal')).show();
+}
+
+function openResetPwd(id, username) {
+    document.getElementById('resetPwdUsername').innerText = username;
+    document.getElementById('resetPwdForm').action = '/users/reset-password/' + id;
+    new bootstrap.Modal(document.getElementById('resetPwdModal')).show();
+}
+</script>
+{% endblock %}

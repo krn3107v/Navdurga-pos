@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Sales History{% endblock %}
+{% block page_title %}<i class="fas fa-receipt me-2"></i>Sales History{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-md-5">
+        <form method="GET" class="d-flex gap-2">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" name="search" class="form-control" placeholder="Search invoice, customer phone..." value="{{ search }}">
+                <button class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-custom-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr><th>Invoice Number</th><th>Date & Time</th><th>Customer</th><th>Phone</th><th>Grand Total</th><th>Payment Mode</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for sale in sales.items %}
+                <tr>
+                    <td><strong><a href="{{ url_for('pos.invoice', sale_id=sale.id) }}">{{ sale.invoice_number }}</a></strong></td>
+                    <td>{{ sale.sale_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                    <td>{{ sale.customer_name or 'Walk-in' }}</td>
+                    <td>{{ sale.customer_phone or '—' }}</td>
+                    <td><strong>₹{{ "{:.2f}".format(sale.grand_total) }}</strong></td>
+                    <td><span class="badge bg-light text-dark">{{ sale.payment_method|upper }}</span></td>
+                    <td><span class="badge bg-{{ sale.status_badge() }}">{{ sale.status|title }}</span></td>
+                    <td>
+                        <a href="{{ url_for('pos.invoice', sale_id=sale.id) }}" class="btn btn-sm btn-icon btn-outline-info" title="Print/View"><i class="fas fa-print"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No sales found</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if sales.pages > 1 %}
+        <div class="p-3 border-top">
+            <nav><ul class="pagination pagination-sm mb-0">
+            {% for page_num in sales.iter_pages() %}
+            <li class="page-item {% if page_num == sales.page %}active{% endif %}"><a class="page-link" href="?page={{ page_num }}&search={{ search }}">{{ page_num }}</a></li>
+            {% endfor %}
+            </ul></nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

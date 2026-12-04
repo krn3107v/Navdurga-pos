@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Returns & Exchanges{% endblock %}
+{% block page_title %}<i class="fas fa-undo-alt me-2"></i>Returns & Exchanges{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Invoice Search & Details Panel -->
+    <div class="col-lg-6">
+        <div class="card-custom mb-4">
+            <div class="card-custom-header"><h6><i class="fas fa-search me-2"></i>Search Invoice for Return</h6></div>
+            <div class="card-custom-body">
+                <form id="searchInvoiceForm" onsubmit="searchInvoice(event)">
+                    <div class="input-group">
+                        <input type="text" id="invoiceQuery" class="form-control" placeholder="Enter invoice number, customer phone or name..." required>
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-search me-1"></i>Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card-custom" id="invoiceDetailsCard" style="display:none;">
+            <div class="card-custom-header d-flex justify-content-between align-items-center">
+                <h6>Invoice: <strong id="detInvoiceNum"></strong></h6>
+                <span class="badge bg-success" id="detInvoiceDate"></span>
+            </div>
+            <div class="card-custom-body">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">Customer Name</small>
+                        <div class="fw-semibold" id="detCustName">Walk-in Customer</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Customer Phone</small>
+                        <div class="fw-semibold" id="detCustPhone">—</div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-2">Purchased Items</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>Item</th><th width="80">Qty</th><th width="100">Price</th><th width="80">Return</th></tr>
+                        </thead>
+                        <tbody id="detItemsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Process Return/Exchange Panel -->
+    <div class="col-lg-6">
+        <div class="card-custom h-100" id="processCard" style="display:none;">
+            <div class="card-custom-header"><h6><i class="fas fa-sync me-2"></i>Process Refund / Exchange</h6></div>
+            <div class="card-custom-body">
+                <div class="mb-3">
+                 <div class="mb-3">
+                    <label class="form-label fw-semibold">Return Reason *</label>
+                    <select id="returnType" class="form-select" required onchange="toggleReturnType()">
+                        <option value="wrong_size">Wrong Size</option>
+                        <option value="wrong_color">Wrong Color</option>
+                        <option value="defective">Defective / Damaged</option>
+                        <option value="full_return">Full Return</option>
+                        <option value="partial_return">Partial Return</option>
+                        <option value="exchange">Exchange Item</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3" id="exchangeSection" style="display:none;">
+                    <label class="form-label fw-semibold">Replacement Product</label>
+                    <select id="replacementProduct" class="form-select" onchange="calculateExchangeDifference()">
+                        <option value="" data-price="0">Select Replacement Product</option>
+                        {% for p in products %}
+                        <option value="{{ p.id }}" data-price="{{ p.selling_price }}">{{ p.name }} (₹{{ "%.2f"|format(p.selling_price) }}) - Stock: {{ p.stock_quantity }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="mt-2 row">
+                        <div class="col-6">
+                            <label class="form-label small">Replacement Qty</label>
+                            <input type="number" id="replacementQty" class="form-control form-control-sm" value="1" min="1" oninput="calculateExchangeDifference()">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small">Replacement Price</label>
+                            <input type="text" id="replacementPrice" class="form-control form-control-sm" readonly value="₹0.00">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Additional Details</label>
+                    <textarea id="returnReason" class="form-control" rows="2" placeholder="E.g., Customer wants size L instead of M"></textarea>
+                </div>
+
+                <!-- Refund calculation -->
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2"><span>Total Return Value</span><strong id="refundAmountDisplay">₹0.00</strong></div>
+                        <div class="d-flex justify-content-between mb-2" id="exchangeDisplayRow" style="display:none;"><span>Replacement Cost</span><strong id="exchangeAmountDisplay">₹0.00</strong></div>
+                        <div class="d-flex justify-content-between border-top pt-2" id="diffDisplayRow" style="display:none;">
+                            <span id="diffLabel" class="fw-bold">Balance</span>
+                            <h4 class="mb-0 fw-bold" id="diffAmountDisplay">₹0.00</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger w-100" onclick="submitReturn()"><i class="fas fa-check-circle me-2"></i>Submit Return / Refund</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentSale = null;
+
+function toggleReturnType() {
+    const type = document.getElementById('returnType').value;
+    const exchSec = document.getElementById('exchangeSection');
+    const exchRow = document.getElementById('exchangeDisplayRow');
+    const diffRow = document.getElementById('diffDisplayRow');
+    
+    if (type === 'exchange') {
+        exchSec.style.display = 'block';
+        exchRow.style.display = 'flex';
+        diffRow.style.display = 'flex';
+    } else {
+        exchSec.style.display = 'none';
+        exchRow.style.display = 'none';
+        diffRow.style.display = 'none';
+    }
+    calculateExchangeDifference();
+}
+
+function searchInvoice(e) {
+    e.preventDefault();
+    const query = document.getElementById('invoiceQuery').value.trim();
+    const data = new FormData();
+    data.append('q', query);
+    data.append('csrf_token', '{{ csrf_token() }}');
+
+    fetch('/returns/search-invoice', {
+        method: 'POST',
+        body: data
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        currentSale = data;
+        document.getElementById('detInvoiceNum').innerText = data.invoice_number;
+        document.getElementById('detInvoiceDate').innerText = data.sale_date;
+        document.getElementById('detCustName').innerText = data.customer_name || 'Walk-in Customer';
+        document.getElementById('detCustPhone').innerText = data.customer_phone || '—';
+
+        const body = document.getElementById('detItemsBody');
+        body.innerHTML = '';
+        data.items.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.product_name}</td>
+                <td>${item.quantity}</td>
+                <td>₹${item.price.toFixed(2)}</td>
+                <td>
+                    <input type="number" class="form-control form-control-sm return-qty"
+                           data-id="${item.product_id}" data-price="${item.price}"
+                           min="0" max="${item.quantity}" value="0" oninput="calculateRefund()">
+                </td>
+            `;
+            body.appendChild(tr);
+        });
+
+        document.getElementById('invoiceDetailsCard').style.display = 'block';
+        document.getElementById('processCard').style.display = 'block';
+        toggleReturnType();
+        calculateRefund();
+    })
+    .catch(err => alert('Search failed.'));
+}
+
+function calculateRefund() {
+    let refund = 0;
+    document.querySelectorAll('.return-qty').forEach(input => {
+        const qty = parseInt(input.value) || 0;
+        const price = parseFloat(input.dataset.price);
+        refund += qty * price;
+    });
+    document.getElementById('refundAmountDisplay').innerText = '₹' + refund.toFixed(2);
+    calculateExchangeDifference();
+}
+
+function calculateExchangeDifference() {
+    const refundText = document.getElementById('refundAmountDisplay').innerText.replace('₹', '');
+    const refund = parseFloat(refundText) || 0;
+    
+    const productSelect = document.getElementById('replacementProduct');
+    const selectedOption = productSelect.options[productSelect.selectedIndex];
+    const qty = parseInt(document.getElementById('replacementQty').value) || 1;
+    
+    let price = 0;
+    if (selectedOption && selectedOption.value) {
+        price = parseFloat(selectedOption.dataset.price) || 0;
+    }
+    
+    const replacementCost = price * qty;
+    document.getElementById('replacementPrice').value = '₹' + price.toFixed(2);
+    document.getElementById('exchangeAmountDisplay').innerText = '₹' + replacementCost.toFixed(2);
+    
+    const diff = replacementCost - refund;
+    const diffLabel = document.getElementById('diffLabel');
+    const diffAmount = document.getElementById('diffAmountDisplay');
+    
+    if (diff > 0) {
+        diffLabel.innerText = 'Collect Extra';
+        diffLabel.className = 'fw-bold text-danger';
+        diffAmount.innerText = '₹' + diff.toFixed(2);
+        diffAmount.className = 'mb-0 fw-bold text-danger';
+    } else if (diff < 0) {
+        diffLabel.innerText = 'Refund Amount';
+        diffLabel.className = 'fw-bold text-success';
+        diffAmount.innerText = '₹' + Math.abs(diff).toFixed(2);
+        diffAmount.className = 'mb-0 fw-bold text-success';
+    } else {
+        diffLabel.innerText = 'Balanced exchange';
+        diffLabel.className = 'fw-bold text-muted';
+        diffAmount.innerText = '₹0.00';
+        diffAmount.className = 'mb-0 fw-bold text-muted';
+    }
+}
+
+function submitReturn() {
+    if (!currentSale) return;
+
+    const items = [];
+    document.querySelectorAll('.return-qty').forEach(input => {
+        const qty = parseInt(input.value) || 0;
+        if (qty > 0) {
+            items.push({
+                product_id: parseInt(input.dataset.id),
+                quantity: qty,
+                price: parseFloat(input.dataset.price)
+            });
+        }
+    });
+
+    if (items.length === 0) {
+        alert('Please select at least one item to return.');
+        return;
+    }
+
+    const type = document.getElementById('returnType').value;
+    const replacementProdId = document.getElementById('replacementProduct').value;
+    const replacementQty = document.getElementById('replacementQty').value;
+
+    const payload = {
+        sale_id: currentSale.sale_id,
+        return_type: type,
+        reason: document.getElementById('returnReason').value,
+        items: items,
+        replacement_product_id: type === 'exchange' ? replacementProdId : null,
+        replacement_qty: type === 'exchange' ? parseInt(replacementQty) : null
+    };
+
+    fetch('/returns/process', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        
+        let msg = 'Return processed successfully!';
+        if (type === 'exchange') {
+            if (data.balance_due > 0) {
+                msg += '\nCollect Extra Amount: ₹' + data.balance_due.toFixed(2);
+            } else if (data.balance_due < 0) {
+                msg += '\nRefund Difference Amount: ₹' + Math.abs(data.balance_due).toFixed(2);
+            } else {
+                msg += '\nBalanced Exchange completed!';
+            }
+        } else {
+            msg += '\nRefund Amount: ₹' + data.refund_amount.toFixed(2);
+        }
+        
+        alert(msg);
+        window.location.reload();
+    })
+    .catch(err => alert('Submission failed.'));
+}
+</script>
+{% endblock %}

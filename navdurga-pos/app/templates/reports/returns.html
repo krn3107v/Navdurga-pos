@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Returns & Refunds Report{% endblock %}
+{% block page_title %}<i class="fas fa-undo me-2"></i>Returns & Refunds Report{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4">
+    <div class="card-custom-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">From Date</label>
+                <input type="date" name="from_date" class="form-control form-control-sm" value="{{ from_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">To Date</label>
+                <input type="date" name="to_date" class="form-control form-control-sm" value="{{ to_date }}">
+            </div>
+            <div class="col-md-6 d-flex gap-2">
+                <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-sync me-1"></i>Filter</button>
+                <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card bg-danger text-white border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Refunded Amount</h6>
+                <h3>₹{{ "%.2f"|format(total_refund) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-custom-header"><h6>Returns History</h6></div>
+    <div class="card-custom-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr><th>Return No</th><th>Date</th><th>Original Invoice</th><th>Customer</th><th>Return Reason</th><th>Refund Amount</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in returns %}
+                    <tr>
+                        <td><strong>{{ r.return_number }}</strong></td>
+                        <td>{{ r.return_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>{{ r.sale.invoice_number if r.sale else '—' }}</td>
+                        <td>{{ r.customer_name }}</td>
+                        <td>{{ r.type_label() }}<br><small class="text-muted">{{ r.reason or '—' }}</small></td>
+                        <td><strong class="text-danger">₹{{ "%.2f"|format(r.refund_amount) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No returns records in selected date range.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
